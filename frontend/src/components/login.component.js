@@ -186,6 +186,9 @@ class Login extends Component {
 				<div className="d-flex justify-content-center h-100">
 					<div className="card">
 						<div className="card-header">
+							<h1>HealthCare Pvt Ltd.</h1>
+						</div>
+						<div className="card-header">
 							<h3>{window.SIGN_IN_MESSAGE}</h3>
 						</div>
 						<div className="card-body">
