@@ -1,309 +1,195 @@
 import React, { Component } from 'react';
-import md5 from 'md5-hash';
-import '../css/login.css';
 import axios from 'axios';
+
+const SIGNUP_FIELDS = [
+  { name: 'username',   label: 'Username',        type: 'text',     auto: 'username' },
+  { name: 'email',      label: 'Email',           type: 'email',    auto: 'email' },
+  { name: 'password',   label: 'Password',        type: 'password', auto: 'new-password' },
+  { name: 'password2',  label: 'Password again',  type: 'password', auto: 'new-password' },
+  { name: 'first_name', label: 'First name',      type: 'text',     auto: 'given-name' },
+  { name: 'last_name',  label: 'Last name',       type: 'text',     auto: 'family-name' },
+  { name: 'age',        label: 'Age (65+)',       type: 'number',   auto: 'off', min: 65, inputMode: 'numeric' },
+  { name: 'birthdate',  label: 'Birth date',      type: 'text',     auto: 'bday', placeholder: 'DD/MM/YYYY' },
+  { name: 'gender',     label: 'Gender',          type: 'text',     auto: 'sex' },
+  { name: 'phone',      label: 'Phone number',    type: 'tel',      auto: 'tel', inputMode: 'tel' },
+  { name: 'address',    label: 'Address',         type: 'text',     auto: 'street-address', full: true },
+];
+
 class Login extends Component {
-	constructor(props) {
-		super(props)
-		sessionStorage.clear()
-		this.state = {
-			username: null,
-			password: null,
-			password2: null,
-			age:null,
-			email:null,
-			phone:null,
-			first_name:null,
-			last_name:null,
-			birthdate:null,
-			gender:null,
-			address:null,
-			isLoggedIn: false,
-			errors: [],
+  constructor(props) {
+    super(props)
+    sessionStorage.clear()
+    this.state = {
+      mode: 'signin',
+      username: '',
+      password: '',
+      password2: '',
+      age: '',
+      email: '',
+      phone: '',
+      first_name: '',
+      last_name: '',
+      birthdate: '',
+      gender: '',
+      address: '',
+      isLoggedIn: false,
+      errors: [],
+    }
+  }
 
-		}
-	}
+  handleChange = (e) => {
+    this.setState({ [e.target.name]: e.target.value })
+  }
 
-	handleChange = (e) => {
-		this.setState({
-			[e.target.name]: e.target.value
-		})
-	}
+  errorOccured = (status, err, message) => {
+    this.setState(prev => ({
+      errors: [...prev.errors, { id: Date.now() + Math.random(), status: status, error: err, message: message }]
+    }))
+  }
 
-	errorOccured = (status, err, message) => {
-		let error = { "id": this.state.errors.length + 1, "status": status, "error": err, "message": message }
-		let errors = this.state.errors
-		errors.push(error)
+  deleteError = (id) => {
+    this.setState(prev => ({ errors: prev.errors.filter(error => error.id !== id) }))
+  }
 
-		this.setState(errors)
-	}
+  setMode = (mode) => this.setState({ mode: mode, errors: [] })
 
-	deleteError = (e) => {
-		let key = e.currentTarget.parentNode.getAttribute("data-key");
+  handleSubmit = (e) => {
+    e.preventDefault();
+    axios.post(window.API_URL + "/profiles/login_user/", { 'username': this.state.username, 'password': this.state.password })
+      .then(response => {
+        if (response.status === 200) {
+          if (response.data.status === 404) {
+            this.errorOccured(404, response.data.error.error, "Invalid Username or Password")
+          }
+          else {
+            this.setState({ isLoggedIn: true })
+            sessionStorage.setItem('token', response.data.token);
+            this.props.history.push('/appointments');
+          }
+        }
+        else {
+          this.errorOccured(500, "error occurred", "Unknown error occurred")
+        }
+      })
+      .catch(error => {
+        this.errorOccured(500, "error occurred", error.message)
+      });
+  }
 
-		let errors = this.state.errors.filter(error => {
-			return parseInt(error.id) !== parseInt(key);
-		})
-		this.setState({ errors: errors })
-	}
+  handleSubmit1 = (e) => {
+    e.preventDefault();
+    this.setState({ errors: [] });
+    axios.post(window.API_URL + "/profiles/register_patient/",
+      {
+        'username': this.state.username,
+        'password': this.state.password,
+        'password2': this.state.password2,
+        'age': this.state.age,
+        'email': this.state.email,
+        'phone': this.state.phone,
+        'first_name': this.state.first_name,
+        'last_name': this.state.last_name,
+        'birthdate': this.state.birthdate,
+        'gender': this.state.gender,
+        'address': this.state.address,
+      })
+      .then(response => {
+        if (response.status === 200) {
+          const data = response.data || {};
+          if (data.token) {
+            alert("Patient Sign Up successful, login to proceed");
+            this.setState({ mode: 'signin', password: '', password2: '' });
+          }
+          else {
+            // The API answers 200 with { field: [messages] } when validation fails
+            Object.keys(data).forEach(field => {
+              const msg = Array.isArray(data[field]) ? data[field].join(' ') : String(data[field]);
+              this.errorOccured(400, field, msg);
+            });
+          }
+        }
+        else {
+          this.errorOccured(500, "error occurred", "Unknown error occurred");
+        }
+      })
+      .catch(error => {
+        this.errorOccured(500, "Please fill the form correctly (age should be 65+)", error.message);
+      });
+  }
 
+  renderErrors() {
+    return this.state.errors.map(error => (
+      <div key={error.id} className="hc-alert" role="alert">
+        <div className="hc-alert-body">
+          <div><strong>{error.error}</strong></div>
+          <div>{error.message}</div>
+        </div>
+        <button type="button" aria-label="Dismiss" onClick={() => this.deleteError(error.id)}>&times;</button>
+      </div>
+    ));
+  }
 
+  render() {
+    const signin = this.state.mode === 'signin';
 
+    return (
+      <div className="hc-page">
+        <main className="hc-main hc-main--center">
+          <div className={"hc-card " + (signin ? "hc-card--narrow" : "hc-card--wide")}>
+            <h1 style={{ fontSize: 'clamp(1.4rem, 1rem + 2vw, 2rem)', margin: '0 0 12px', color: '#fff' }}>HealthCare Pvt Ltd.</h1>
 
-	handleSubmit = (e) => {
-		e.preventDefault();
-		axios.post(window.API_URL+"/profiles/login_user/", { 'username': this.state.username, 'password': this.state.password })
-			.then(response => {
-				console.log(response)
-				if (response.status == 200) {
-					console.log("hhhh");
+            <div className="hc-tabs" role="tablist">
+              <button type="button" role="tab" aria-selected={signin}
+                className={"hc-tab" + (signin ? " is-active" : "")} onClick={() => this.setMode('signin')}>
+                {window.SIGN_IN_MESSAGE || 'Sign In'}
+              </button>
+              <button type="button" role="tab" aria-selected={!signin}
+                className={"hc-tab" + (!signin ? " is-active" : "")} onClick={() => this.setMode('signup')}>
+                {window.SIGN_UP_MESSAGE || 'Sign Up'}
+              </button>
+            </div>
 
-					if (response.data.status == 404) {
+            {this.renderErrors()}
 
-
-						this.errorOccured(404, response.data.error.error, "Invalid Username or Password")
-					}
-					else {
-						
-						
-						this.setState({ isLoggedIn: true, error: false })
-						sessionStorage.setItem('token', response.data.token);
-						this.props.history.push('/appointments');
-					}
-				}
-				else {
-
-					this.errorOccured(500, "erro occurred", "Unknown error occurred")
-
-				}
-			})
-			.catch(error => {
-
-				this.errorOccured(500, "error occurred", error.message)
-			});
-
-	}
-
-	handleSubmit1 = (e) => {
-		e.preventDefault();
-		axios.post(window.API_URL+"/profiles/register_patient/", 
-		{ 
-		'username': this.state.username, 
-		'password': this.state.password,
-		'password2': this.state.password2,
-		'age':this.state.age,
-		'email':this.state.email,
-		'phone':this.state.phone,
-		'first_name':this.state.first_name,
-		'last_name':this.state.last_name,
-		'birthdate':this.state.birthdate,
-		'gender':this.state.gender,
-		'address':this.state.address,
-		 })
-			.then(response => {
-				console.log("response is");
-				console.log(response);
-				if (response.status == 200) {
-					console.log("response.data");
-					console.log(response.data.username[0]);
-
-					 if(response.data.token){
-						
-						alert("Patient Sign Up successful, login to proceed");
-						this.props.history.push('/');
-					}
-					else if(response.data.username){
-						console.log("Username: "+response.data.username[0]);
-						alert("Username: "+response.data.username[0]);
-					  };
-					  if(response.data.email){
-						alert(response.data.email);
-						if(response.data.email[0].length>1){
-						alert("Email: "+response.data.email[0]);
-						};
-					  }
-					  else  if(response.data.password){
-						alert("Password: "+response.data.password);
-						if(response.data.password[0].length>1){
-						  alert("Password: "+response.data.password[0]);
-						}
-					  }
-					  else if(response.data.password2){
-						if(response.password[0].length>1){
-						  alert("Password: "+response.data.password2[0]);
-						}
-					  }
-					  else  if(response.data.age){
-						alert("Age: "+response.data.age);
-					  }
-					  else  if(response.data.phone){
-						alert("Phone Number: "+response.data.phone[0]);
-					  }
-					  else  if(response.data.first_name){
-						alert("First Name: "+response.data.first_name[0]);
-					  }
-					  else  if(response.data.last_name){
-						alert("Last Name: "+response.data.last_name[0]);
-					  }
-					  else  if(response.data.birthdate){
-						alert("Birthdate: "+response.data.birthdate[0]);
-					  }
-					  else  if(response.data.gender){
-						alert("Gender: "+response.data.gender[0]);
-					  }
-					  else  if(response.data.address){
-						alert("Address: "+response.data.address[0]);
-					  }
-				}
-				else {
-
-					this.errorOccured(500, "erro occurred", "Unknown error occurred");
-					alert("only 65+ age is allowed");
-
-				}
-			})
-			.catch(error => {
-
-				this.errorOccured(500, "Please Fill the form correctly (age should be above 65+)","");
-			});
-
-	}
-
-	render() {
-		var Error = this.state.errors.length ? this.state.errors.map(error => {
-			return (<div data-key={error.id} className='alert alert-danger alert-dismissible'>
-				<a href="#" onClick={this.deleteError} class="close" data-dismiss="alert" aria-label="close">&times;</a>
-				<div><strong>error!</strong> {error.error}</div>
-				<div><strong>message</strong> {error.message}</div>
-				<div><strong>status</strong> {error.status}</div></div>)
-		}) : ("")
-
-
-
-		return (
-			<div className="container">
-				{Error}
-				<div className="d-flex justify-content-center h-100">
-					<div className="card">
-						<div className="card-header">
-							<h1>HealthCare Pvt Ltd.</h1>
-						</div>
-						<div className="card-header">
-							<h3>{window.SIGN_IN_MESSAGE}</h3>
-						</div>
-						<div className="card-body">
-							<form onSubmit={this.handleSubmit} id="login_form">
-								<div className="input-group form-group">
-									<div className="input-group-prepend">
-										<span className="input-group-text"><i className="fas fa-user"></i></span>
-									</div>
-									<input onChange={this.handleChange} type="text" className="form-control" id="username" name="username" placeholder="username" required></input>
-
-								</div>
-								<div className="input-group form-group">
-									<div className="input-group-prepend">
-										<span className="input-group-text"><i className="fas fa-key"></i></span>
-									</div>
-									<input onChange={this.handleChange} type="password" className="form-control" id="password" name="password" placeholder="password" required></input>
-								</div>
-								<div className="form-group">
-									<input type="submit" value="Login" className="btn-lg float-right login_btn" />
-								</div>
-							</form>
-							<form  id="login_form1">
-								<button>
-							<a target="blank" href={window.API_URL+'/admin/'}>Doctor Login</a>
-							</button>
-							</form>
-
-						</div>
-					</div>
-				</div>
-
-				<div className="d-flex justify-content-center h-100">
-					<div className="card">
-						<div className="card-header">
-							<h3>{window.SIGN_UP_MESSAGE}</h3>
-						</div>
-						<div className="card-body">
-							<form onSubmit={this.handleSubmit1} id="login_form">
-								<div className="input-group form-group">
-									<div className="input-group-prepend">
-										<span className="input-group-text"><i className="fas fa-user"></i></span>
-									</div>
-									<input onChange={this.handleChange} type="text" className="form-control" id="username" name="username" placeholder="username" required></input>
-
-								</div>
-								<div className="input-group form-group">
-									<div className="input-group-prepend">
-										<span className="input-group-text"><i className="fas fa-key"></i></span>
-									</div>
-									<input onChange={this.handleChange} type="password" className="form-control" id="password" name="password" placeholder="password" required></input>
-								</div>
-								<div className="input-group form-group">
-									<div className="input-group-prepend">
-										<span className="input-group-text"><i className="fas fa-key"></i></span>
-									</div>
-									<input onChange={this.handleChange} type="password" className="form-control" id="password1" name="password2" placeholder="password again" required></input>
-								</div>
-								<div className="input-group form-group">
-									<div className="input-group-prepend">
-										<span className="input-group-text"><i>Email</i></span>
-									</div>
-									<input onChange={this.handleChange} type="text" className="form-control" id="password12" name="email" placeholder="email" required></input>
-								</div>
-								<div className="input-group form-group">
-									<div className="input-group-prepend">
-										<span className="input-group-text"><i>First Name</i></span>
-									</div>
-									<input onChange={this.handleChange} type="text" className="form-control" id="password2" name="first_name" placeholder="first name" required></input>
-								</div>
-								<div className="input-group form-group">
-									<div className="input-group-prepend">
-										<span className="input-group-text"><i>Last Name</i></span>
-									</div>
-									<input onChange={this.handleChange} type="text" className="form-control" id="password3" name="last_name" placeholder="last name" required></input>
-								</div>
-								<div className="input-group form-group">
-									<div className="input-group-prepend">
-										<span className="input-group-text"><i>Age</i></span>
-									</div>
-									<input onChange={this.handleChange} type="text" className="form-control" id="password4" name="age" placeholder="age" required></input>
-								</div>
-								<div className="input-group form-group">
-									<div className="input-group-prepend">
-										<span className="input-group-text"><i>Birth Date</i></span>
-									</div>
-									<input onChange={this.handleChange} type="text" className="form-control" id="password4" name="birthdate" placeholder="birth date" required></input>
-								</div>
-								<div className="input-group form-group">
-									<div className="input-group-prepend">
-										<span className="input-group-text"><i>Gender</i></span>
-									</div>
-									<input onChange={this.handleChange} type="text" className="form-control" id="password5" name="gender" placeholder="gender" required></input>
-								</div>
-								<div className="input-group form-group">
-									<div className="input-group-prepend">
-										<span className="input-group-text"><i>Address</i></span>
-									</div>
-									<input onChange={this.handleChange} type="text" className="form-control" id="password13" name="address" placeholder="address" required></input>
-								</div>
-								<div className="input-group form-group">
-									<div className="input-group-prepend">
-										<span className="input-group-text"><i>Phone Number</i></span>
-									</div>
-									<input onChange={this.handleChange} type="text" className="form-control" id="password136" name="phone" placeholder="phone number" required></input>
-								</div>
-								<div className="form-group">
-									<input type="submit" value="Sign Up" className="btn-lg float-right login_btn" />
-								</div>
-							</form>
-
-						</div>
-					</div>
-				</div>
-			</div>
-		)
-	}
+            {signin ? (
+              <>
+                <form className="hc-form" onSubmit={this.handleSubmit} id="login_form">
+                  <div className="hc-field">
+                    <label htmlFor="username">Username</label>
+                    <input className="hc-input" type="text" id="username" name="username" autoComplete="username"
+                      placeholder="username" value={this.state.username} onChange={this.handleChange} required />
+                  </div>
+                  <div className="hc-field">
+                    <label htmlFor="password">Password</label>
+                    <input className="hc-input" type="password" id="password" name="password" autoComplete="current-password"
+                      placeholder="password" value={this.state.password} onChange={this.handleChange} required />
+                  </div>
+                  <button type="submit" className="hc-btn hc-btn--block">Login</button>
+                </form>
+                <p className="hc-sub" style={{ margin: '16px 0 8px', textAlign: 'center' }}>Are you a doctor?</p>
+                <a className="hc-btn hc-btn--ghost hc-btn--block" target="_blank" rel="noopener noreferrer"
+                  href={window.API_URL + '/admin/'}>Doctor Login</a>
+              </>
+            ) : (
+              <form className="hc-form" onSubmit={this.handleSubmit1} id="signup_form">
+                <div className="hc-grid">
+                  {SIGNUP_FIELDS.map(f => (
+                    <div key={f.name} className={"hc-field" + (f.full ? " hc-span-2" : "")}>
+                      <label htmlFor={"su_" + f.name}>{f.label}</label>
+                      <input className="hc-input" id={"su_" + f.name} name={f.name} type={f.type}
+                        autoComplete={f.auto} inputMode={f.inputMode} min={f.min}
+                        placeholder={f.placeholder || f.label.toLowerCase()}
+                        value={this.state[f.name]} onChange={this.handleChange} required />
+                    </div>
+                  ))}
+                </div>
+                <button type="submit" className="hc-btn hc-btn--block">Sign Up</button>
+              </form>
+            )}
+          </div>
+        </main>
+      </div>
+    )
+  }
 }
 export default Login;
