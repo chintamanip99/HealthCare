@@ -6,7 +6,7 @@ import Doctors from './components/doctors.component.js';
 import Appointments from './components/appointments.component';
 import AppointmentForm from './components/appointmentform.component';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import {BrowserRouter,Route,Switch, Router} from 'react-router-dom';
+import {HashRouter,Route,Switch, Router} from 'react-router-dom';
 
 import { HotKeys } from "react-hotkeys";
 
@@ -14,7 +14,7 @@ import { HotKeys } from "react-hotkeys";
 function App() {
   return (
    
-    <BrowserRouter>
+    <HashRouter>
     <div className="App">
      <Route exact path='/menu' component={Menu}></Route>
      <Route exact path='/appointments' component={Appointments}></Route>
@@ -23,7 +23,7 @@ function App() {
      <Route exact path='/' component={Login}></Route>
 
     </div>
-    </BrowserRouter>
+    </HashRouter>
     
   );
 }
