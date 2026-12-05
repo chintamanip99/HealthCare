@@ -3,33 +3,41 @@ name: Deploy React App to GitHub Pages
 on:
   push:
     branches: ["master"]
+  workflow_dispatch:
 
 permissions:
   contents: read
   pages: write
   id-token: write
 
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./frontend
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node 14
+      - name: Setup Node 16
         uses: actions/setup-node@v4
         with:
-          node-version: 14
-          cache: 'npm'
-          cache-dependency-path: './frontend/package-lock.json'
+          node-version: 16
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
-        working-directory: ./frontend
         run: npm install
 
       - name: Build
-        working-directory: ./frontend
-        run: npm install file-saver@^2.0.5 --no-save && npm install
+        run: npm run build
+        env:
+          CI: false
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
@@ -37,7 +45,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: './frontend/build'
+          path: frontend/build
 
   deploy:
     environment:
