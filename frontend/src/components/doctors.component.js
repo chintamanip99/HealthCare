@@ -68,9 +68,9 @@ class Doctors extends Component {
       let columns = this.state.datatable.columns
       let rows = this.state.datatable.rows
       response.forEach(element => { 
-        let jsonobj={"email":element.user.email,"first_name":element.user.first_name,"last_name":element.user.last_name,"doctortype":element.doctortype.doctortype,"phone":element.phone,"description":element.description,"linktobook":"Book Appointment"}
+        let jsonobj={"email":element.user?element.user.email:"","first_name":element.user?element.user.first_name:"","last_name":element.user?element.user.last_name:"","doctortype":(element.doctortype && element.doctortype.doctortype) || "Not specified","phone":element.phone,"description":element.description,"linktobook":"Book Appointment"}
         console.log(element)
-        jsonobj.clickEvent=() => this.handleClick(element.user.id)
+        jsonobj.clickEvent=() => this.handleClick(element.user && element.user.id)
         element.hover=()=>()=>{console.log("hillo")}
         console.log(element);
         rows.push(jsonobj) })
