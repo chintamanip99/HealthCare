@@ -1,123 +1,89 @@
-import React, { Component } from 'react'
-import { MDBDataTableV5 } from 'mdbreact';
-import Menu from './menu.component'
+import React, { Component } from 'react';
+import Menu from './menu.component';
+import ResponsiveTable from './responsivetable.component';
 import axios from 'axios';
 
 class Doctors extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      datatable: {
-        columns: [
-          {
-            label: 'First Name',
-            field: 'first_name',
-            width: 150,
-          },
-
-          {
-            label: 'Last Name',
-            field: 'last_name',
-            width: 270,
-          },
-          {
-            label: 'Email',
-            field: 'email',
-            width: 300,
-          },
-          {
-            label: 'Doctor Type',
-            field: 'doctortype',
-            width: 270,
-          },
-          {
-            label: 'Phone Number',
-            field: 'phone',
-            width: 270,
-          },
-          {
-            label: 'Description',
-            field: 'description',
-            width: 1000,
-          },
-          {
-            label: 'Book Appointment',
-            field: 'linktobook',
-            width: 150,
-          },
-          
-          
-
-        ],
-        rows: [],
-      }
-    }
-
+      loading: true,
+      rows: [],
+      columns: [
+        { label: 'First Name', field: 'first_name' },
+        { label: 'Last Name', field: 'last_name' },
+        { label: 'Email', field: 'email' },
+        { label: 'Doctor Type', field: 'doctortype' },
+        { label: 'Phone Number', field: 'phone' },
+        { label: 'Description', field: 'description', wide: true },
+      ]
+    };
   }
 
-  handleClick=(doctorid)=>
-  {
-    console.log("hjhjuuuuuuuuuuuuuuuu");
-    sessionStorage.setItem('doctorid',doctorid);
+  handleBook = (row) => {
+    if (row.doctorUserId == null) {
+      alert("This doctor profile has no linked user account, so an appointment can't be booked.");
+      return;
+    }
+    sessionStorage.setItem('doctorid', row.doctorUserId);
     this.props.history.push('/appointmentform');
-
   }
 
   update_rows = (response) => {
     try {
-      let columns = this.state.datatable.columns
-      let rows = this.state.datatable.rows
-      response.forEach(element => { 
-        let jsonobj={"email":element.user?element.user.email:"","first_name":element.user?element.user.first_name:"","last_name":element.user?element.user.last_name:"","doctortype":(element.doctortype && element.doctortype.doctortype) || "Not specified","phone":element.phone,"description":element.description,"linktobook":"Book Appointment"}
-        console.log(element)
-        jsonobj.clickEvent=() => this.handleClick(element.user && element.user.id)
-        element.hover=()=>()=>{console.log("hillo")}
-        console.log(element);
-        rows.push(jsonobj) })
-      
-      let datatable = { columns: columns, rows: rows }
-      this.setState({ datatable: datatable })
+      const rows = (response || []).map(element => ({
+        email: element.user ? element.user.email : "",
+        first_name: element.user ? element.user.first_name : "",
+        last_name: element.user ? element.user.last_name : "",
+        doctortype: (element.doctortype && element.doctortype.doctortype) || "Not specified",
+        phone: element.phone,
+        description: element.description,
+        doctorUserId: element.user ? element.user.id : null
+      }));
+      this.setState({ rows: rows, loading: false });
     }
     catch (error) {
-      alert("error occurred "+error.toString())
-
+      this.setState({ loading: false });
+      alert("error occurred " + error.toString());
     }
   }
 
-  
-
   componentDidMount = () => {
-    axios.get(window.API_URL+'/profiles/doctors/',{ 'headers': { 'Authorization':"Token "+sessionStorage.getItem('token')  } })
+    if (!sessionStorage.getItem('token')) {
+      this.props.history.push('/');
+      return;
+    }
+    axios.get(window.API_URL + '/profiles/doctors/', { 'headers': { 'Authorization': "Token " + sessionStorage.getItem('token') } })
       .then(response => {
-        console.log(response);
-        if (response.status == 200) {
-
-            this.update_rows(response.data.results);
-          }
-          else {
-            alert(response.error.error.toString()+" Unknown Error Occurred")
-          }
+        if (response.status === 200) {
+          this.update_rows(response.data.results);
         }
-      )
+        else {
+          this.setState({ loading: false });
+          alert("Unknown Error Occurred");
+        }
+      })
       .catch(error => {
-        alert("error occurred "+error.toString())
+        this.setState({ loading: false });
+        alert("error occurred " + error.toString());
       });
   }
 
-
   render() {
-
     return (
-      <div>
-        <Menu />
-        <h1><font color="white">Doctors</font></h1>
-        <div style={{ backgroundColor: "black", fontSize: "25px", color: "green" }}>
-          <MDBDataTableV5 className="table-responsive" style={{ cursor: "pointer", textAlign: "left", backgroundColor: "black", fontSize: "20px", color: "white" }} hover entriesOptions={[10, 20, 25]} entries={10} pagesAmount={4} data={this.state.datatable} searchTop searchBottom={false} />
-        </div>
+      <div className="hc-page">
+        <Menu title="Doctors" />
+        <main className="hc-main">
+          <h2 className="hc-title">Doctors</h2>
+          <ResponsiveTable
+            columns={this.state.columns}
+            rows={this.state.rows}
+            action={{ label: 'Book Appointment', onClick: this.handleBook }}
+            emptyMessage={this.state.loading ? 'Loading doctors…' : 'No doctors found.'}
+          />
+        </main>
       </div>
-
-    )
-
+    );
   }
 }
 export default Doctors;
