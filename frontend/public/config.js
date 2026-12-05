@@ -1,5 +1,5 @@
 // var API_URL = "https://dilipjoshis2082.pythonanywhere.com";
-var API_URL='http://127.0.0.1:8000'
+var API_URL='https://cmpatiltrading.pythonanywhere.com/
 var SIGN_IN_MESSAGE="Patient Sign In";
 var SIGN_UP_MESSAGE="Patient Sign Up";
 var RECIEPT_MESSAGE="HealthCare PVT Ltd";
