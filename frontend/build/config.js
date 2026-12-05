@@ -1,5 +1,5 @@
 // var API_URL = "https://dilipjoshis2082.pythonanywhere.com";
-var API_URL='https://cmpatiltrading.pythonanywhere.com/'
+var API_URL='https://cmpatiltrading.pythonanywhere.com'
 var SIGN_IN_MESSAGE="Sign In";
 var RECIEPT_MESSAGE="HealthCare Pvt Ltd.";
 
