@@ -29,7 +29,7 @@ jobs:
 
       - name: Build
         working-directory: ./frontend
-        run: npm run build
+        run: npm install file-saver@^2.0.5 --no-save && npm install
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
