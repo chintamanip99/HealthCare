@@ -2,6 +2,7 @@
   "name": "himalaya",
   "version": "0.1.0",
   "private": true,
+  "homepage": "https://chintamanip99.github.io/HealthCare",
   "dependencies": {
     "@react-pdf/renderer": "^1.6.10",
     "@testing-library/jest-dom": "^4.2.4",
