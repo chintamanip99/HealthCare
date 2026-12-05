@@ -37,7 +37,12 @@ class AppointmentForm extends Component {
 
     handleSubmit = (e) => {
 		e.preventDefault();
-		axios.post(window.API_URL+"/appointments/appointment/0", {'patient':4, 'doctor': parseInt(sessionStorage.getItem("doctorid")), 'description': this.state.description },{'headers':{'Authorization': 'Token ' + sessionStorage.getItem('token')}})
+		const doctorId = parseInt(sessionStorage.getItem("doctorid"), 10);
+		if (isNaN(doctorId)) {
+			alert("No doctor selected. Please go back to the doctors list and choose a doctor.");
+			return;
+		}
+		axios.post(window.API_URL+"/appointments/appointment/0", {'doctor': doctorId, 'description': this.state.description },{'headers':{'Authorization': 'Token ' + sessionStorage.getItem('token')}})
 			.then(response => {
 				console.log(response)
 				if (response.status == 200) {
@@ -58,7 +63,8 @@ class AppointmentForm extends Component {
 			})
 			.catch(error => {
 
-				alert("Some error occured"+error.message);
+				const data = error.response && error.response.data;
+				alert("Some error occured: " + (data ? JSON.stringify(data) : error.message));
 			});
 
 	}
