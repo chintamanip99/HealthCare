@@ -58,7 +58,7 @@ class Appointments extends Component {
       let rows = this.state.datatable.rows
       response.forEach(element => { 
         console.log(element)
-        let jsonobj={"description":element.description,"prescription":element.prescription,"datetime":element.datetime,"meeting_link":element.meeting_link,"doctor":element.doctor.user.first_name+" "+element.doctor.user.last_name,"doctortype":element.doctor.doctortype.doctortype}
+        let jsonobj={"description":element.description,"prescription":element.prescription,"datetime":element.datetime,"meeting_link":element.meeting_link,"doctor":(element.doctor && element.doctor.user)?element.doctor.user.first_name+" "+element.doctor.user.last_name:"Unknown","doctortype":(element.doctor && element.doctor.doctortype && element.doctor.doctortype.doctortype) || "Not specified"}
        
         jsonobj.clickEvent=() => this.handleClick(element.meeting_link)
         jsonobj.hover=()=>()=>{console.log("hillo")}
