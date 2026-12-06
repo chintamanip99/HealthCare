@@ -8,7 +8,7 @@ const SIGNUP_FIELDS = [
   { name: 'password2',  label: 'Password again',  type: 'password', auto: 'new-password' },
   { name: 'first_name', label: 'First name',      type: 'text',     auto: 'given-name' },
   { name: 'last_name',  label: 'Last name',       type: 'text',     auto: 'family-name' },
-  { name: 'age',        label: 'Age (65+)',       type: 'number',   auto: 'off', min: 65, inputMode: 'numeric' },
+  { name: 'age',        label: 'Age',       type: 'number',   auto: 'off', min: 1, inputMode: 'numeric' },
   { name: 'birthdate',  label: 'Birth date',      type: 'text',     auto: 'bday', placeholder: 'DD/MM/YYYY' },
   { name: 'gender',     label: 'Gender',          type: 'text',     auto: 'sex' },
   { name: 'phone',      label: 'Phone number',    type: 'tel',      auto: 'tel', inputMode: 'tel' },
@@ -113,7 +113,7 @@ class Login extends Component {
         }
       })
       .catch(error => {
-        this.errorOccured(500, "Please fill the form correctly (age should be 65+)", error.message);
+        this.errorOccured(500, "Please fill the form correctly (age should be greater than 0)", error.message);
       });
   }
 
