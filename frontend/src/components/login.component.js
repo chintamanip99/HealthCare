@@ -136,7 +136,9 @@ class Login extends Component {
       <div className="hc-page">
         <main className="hc-main hc-main--center">
           <div className={"hc-card " + (signin ? "hc-card--narrow" : "hc-card--wide")}>
-            <h1 style={{ fontSize: 'clamp(1.4rem, 1rem + 2vw, 2rem)', margin: '0 0 12px', color: '#fff' }}>HealthCare Pvt Ltd.</h1>
+            <div className="hc-card-head">
+              <h1>HealthCare PVT Ltd.</h1>
+            </div>
 
             <div className="hc-tabs" role="tablist">
               <button type="button" role="tab" aria-selected={signin}
@@ -164,7 +166,7 @@ class Login extends Component {
                     <input className="hc-input" type="password" id="password" name="password" autoComplete="current-password"
                       placeholder="password" value={this.state.password} onChange={this.handleChange} required />
                   </div>
-                  <button type="submit" className="hc-btn hc-btn--block">Login</button>
+                  <button type="submit" className="hc-btn hc-btn--center">Log in</button>
                 </form>
                 <p className="hc-sub" style={{ margin: '16px 0 8px', textAlign: 'center' }}>Are you a doctor?</p>
                 <a className="hc-btn hc-btn--ghost hc-btn--block" target="_blank" rel="noopener noreferrer"
