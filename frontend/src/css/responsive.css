@@ -202,15 +202,15 @@ img, svg { max-width: 100%; }
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }
 
-/* blue band across the top of a card */
+/* heading at the top of the login card */
 .hc-card-head {
   margin: calc(-1 * var(--hc-card-pad)) calc(-1 * var(--hc-card-pad)) var(--hc-card-pad);
   padding: 24px 16px;
   text-align: center;
-  background: var(--hc-blue);
+  background: var(--hc-surface);
   border-radius: calc(var(--hc-radius) - 1px) calc(var(--hc-radius) - 1px) 0 0;
 }
-.hc-card-head h1 { margin: 0; font-size: clamp(1.4rem, 1rem + 2vw, 2rem); color: #fff; }
+.hc-card-head h1 { margin: 0; font-size: clamp(1.4rem, 1rem + 2vw, 2rem); color: #57738b; }
 
 .hc-card--narrow { max-width: 520px; }
 .hc-card--wide   { max-width: 820px; }
