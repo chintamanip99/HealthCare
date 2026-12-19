@@ -400,3 +400,21 @@ textarea.hc-input { min-height: 120px; resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+
+/* ---- Input with leading icon + show/hide password ---- */
+.hc-input-wrap { position: relative; }
+.hc-input-icon {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  display: flex; color: var(--hc-muted); pointer-events: none;
+}
+.hc-input--icon { padding-left: 42px; }
+.hc-input--eye { padding-right: 46px; }
+.hc-eye {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  display: flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; padding: 0; margin: 0;
+  color: var(--hc-muted); background: transparent; border: 0; border-radius: 6px; cursor: pointer;
+}
+.hc-eye:hover { color: var(--hc-blue-dark); background: var(--hc-blue-soft); }
+.hc-eye:focus-visible { outline: 3px solid var(--hc-focus); }
