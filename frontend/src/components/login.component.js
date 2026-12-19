@@ -55,7 +55,7 @@ class Login extends Component {
 
   handleSubmit = (e) => {
     e.preventDefault();
-    axios.post(window.API_URL + "/profiles/login_user/", { 'username': this.state.username, 'password': this.state.password })
+    axios.post(window.API_URL + "/profiles/login_user/", { 'username': this.state.username.trim(), 'password': this.state.password })
       .then(response => {
         if (response.status === 200) {
           if (response.data.status === 404) {
@@ -72,7 +72,11 @@ class Login extends Component {
         }
       })
       .catch(error => {
-        this.errorOccured(500, "error occurred", error.message)
+        if (error.response && error.response.status === 400) {
+          this.errorOccured(400, "Login failed", "Invalid username or password. Check capital letters and spaces.")
+        } else {
+          this.errorOccured(500, "error occurred", error.message)
+        }
       });
   }
 
@@ -81,7 +85,7 @@ class Login extends Component {
     this.setState({ errors: [] });
     axios.post(window.API_URL + "/profiles/register_patient/",
       {
-        'username': this.state.username,
+        'username': this.state.username.trim(),
         'password': this.state.password,
         'password2': this.state.password2,
         'age': this.state.age,
@@ -159,6 +163,7 @@ class Login extends Component {
                   <div className="hc-field">
                     <label htmlFor="username">Username</label>
                     <input className="hc-input" type="text" id="username" name="username" autoComplete="username"
+                      autoCapitalize="none" autoCorrect="off" spellCheck="false"
                       placeholder="username" value={this.state.username} onChange={this.handleChange} required />
                   </div>
                   <div className="hc-field">
@@ -179,7 +184,9 @@ class Login extends Component {
                     <div key={f.name} className={"hc-field" + (f.full ? " hc-span-2" : "")}>
                       <label htmlFor={"su_" + f.name}>{f.label}</label>
                       <input className="hc-input" id={"su_" + f.name} name={f.name} type={f.type}
-                        autoComplete={f.auto} inputMode={f.inputMode} min={f.min}
+                        autoComplete={f.auto} inputMode={f.inputMode}
+                        autoCapitalize={(f.name === 'username' || f.name === 'email') ? 'none' : undefined}
+                        autoCorrect={(f.name === 'username' || f.name === 'email') ? 'off' : undefined} min={f.min}
                         placeholder={f.placeholder || f.label.toLowerCase()}
                         value={this.state[f.name]} onChange={this.handleChange} required />
                     </div>
